@@ -124,7 +124,7 @@ var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","se
 function yr(c){return +c.date.slice(0,4)}
 function mon(c){return +c.date.slice(5,7)-1}
 function tally(list,fn){var o={};list.forEach(function(c){[].concat(fn(c)).forEach(function(k){if(k!==""&&k!=null)o[k]=(o[k]||0)+1})});return o}
-function top(o,n){return Object.keys(o).map(function(k){return[k,o[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,n)}
+function topN(o,n){return Object.keys(o).map(function(k){return[k,o[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,n)}
 function rank(pairs){return '<div class="rank">'+pairs.map(function(p){return '<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>'}).join("")+'</div>'}
 function cardH(c){return '<div class="card" data-id="'+c.id+'"><div class="pic" style="background-image:'+bg(c)+'">'+(c.photo?"":esc(c.name))+'</div><div class="meta"><b>'+esc(c.name)+'</b><span>'+esc([c.roaster,c.country].filter(Boolean).join(" · "))+'</span><div class="stars">'+stars(c.rate||0)+'</div></div></div>'}
 function tagsH(){return FLAVORS.map(function(f){return '<button type="button" class="tag sans'+(tmpFl.indexOf(f)>-1?" on":"")+'" data-fl="'+f+'">'+f+'</button>'}).join("")}
@@ -203,7 +203,7 @@ function hl(){if(!gMap)return;gMap.selectAll("path").attr("stroke",function(d){r
 function mapList(){
   var el=$("mlist");if(!el)return;
   var cnt=tally(cafes,function(c){return c.country||""});
-  var h='<div class="tags" style="margin:14px 0">'+top(cnt,60).map(function(k){return '<button class="tag sans'+(selC===k[0]?" on":"")+'" data-c="'+esc(k[0])+'">'+esc(k[0])+' · '+k[1]+'</button>'}).join("")+'</div>';
+  var h='<div class="tags" style="margin:14px 0">'+topN(cnt,60).map(function(k){return '<button class="tag sans'+(selC===k[0]?" on":"")+'" data-c="'+esc(k[0])+'">'+esc(k[0])+' · '+k[1]+'</button>'}).join("")+'</div>';
   if(selC)h+='<div class="grid" style="padding:0 0 10px">'+cafes.filter(function(c){return c.country===selC}).map(cardH).join("")+'</div>';
   el.innerHTML=h;
 }
@@ -222,10 +222,10 @@ function viewYear(){
   var ct=tally(L,function(c){return c.country||""}),nc=Object.keys(ct).length;
   h+='<div class="stat"><h3>Tu '+year+' en café</h3><div class="big-n">'+L.length+'</div><div class="sub sans">'+(L.length===1?"café":"cafés")+' · '+nc+(nc===1?" país":" países")+' · calificación media '+avg+' ★</div></div>';
   h+='<div class="stat"><h3>Mes con más cafés</h3><div style="font-size:30px;text-transform:capitalize">'+MESES[bi]+'</div><div class="sub sans" style="margin-bottom:14px">'+mx+(mx===1?" café":" cafés")+'</div><div class="bar">'+mc.map(function(n,i){return '<div><span>'+(n||"")+'</span><i style="height:'+Math.round(n/mx*80)+'px;opacity:'+(i===bi?1:.5)+'"></i><span>'+MONTHS[i][0]+'</span></div>'}).join("")+'</div></div>';
-  if(nc)h+='<div class="stat"><h3>Países</h3>'+rank(top(ct,6))+'</div>';
-  var rs=top(tally(L,function(c){return c.roaster}),4);
+  if(nc)h+='<div class="stat"><h3>Países</h3>'+rank(topN(ct,6))+'</div>';
+  var rs=topN(tally(L,function(c){return c.roaster}),4);
   if(rs.length)h+='<div class="stat"><h3>Tostadores</h3>'+rank(rs)+'</div>';
-  var fl=top(tally(L,function(c){return c.flavors||[]}),8);
+  var fl=topN(tally(L,function(c){return c.flavors||[]}),8);
   if(fl.length)h+='<div class="stat"><h3>Sabores que más aparecen</h3><div class="tags">'+fl.map(function(k){return '<span class="tag on sans">'+esc(k[0])+' · '+k[1]+'</span>'}).join("")+'</div></div>';
   var b5=L.filter(function(c){return c.rate===5}).slice(0,6);
   if(b5.length)h+='<div class="stat"><h3>Los de 5 estrellas</h3>'+rank(b5.map(function(c){return [c.name,c.roaster||""]}))+'</div>';
